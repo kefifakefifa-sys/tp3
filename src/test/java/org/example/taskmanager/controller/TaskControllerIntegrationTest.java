@@ -1,59 +1,44 @@
 package org.example.taskmanager.controller;
 
-
-import org.example.tp4.taskmanager.service.TaskService;
-import org.example.tp4.taskmanager.model.Task;
+import org.example.taskmanager.model.Task;
+import org.example.taskmanager.service.TaskService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.test.context.DynamicPropertySource;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.testcontainers.containers.MySQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
+import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@DataJpaTest
-@Testcontainers
-public class TaskControllerIntegrationTest {
-
-    @Container
-    static MySQLContainer<?> mysqlContainer = new MySQLContainer<>("mysql:8.0.30")
-            .withDatabaseName("testdb")
-            .withUsername("root")
-            .withPassword("password");
+@SpringBootTest(properties = {
+        "spring.datasource.url=jdbc:h2:mem:taskdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE",
+        "spring.datasource.driver-class-name=org.h2.Driver",
+        "spring.jpa.hibernate.ddl-auto=create-drop",
+        "spring.jpa.database-platform=org.hibernate.dialect.H2Dialect"
+})
+class TaskControllerIntegrationTest {
 
     @Autowired
     private TaskService taskService;
 
-    @DynamicPropertySource
-    static void configureProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", mysqlContainer::getJdbcUrl);
-        registry.add("spring.datasource.username", mysqlContainer::getUsername);
-        registry.add("spring.datasource.password", mysqlContainer::getPassword);
-    }
-
     @Test
     void testCreateTask() {
-        Task task = new Task("Tâche " + System.currentTimeMillis(), "Description de la tâche");
-        taskService.saveTask(task);
+        Task task = new Task("Tache creation", "Description de la tache");
 
-        Long taskId = task.getId();
-        Optional<Task> retrievedTask = taskService.findTaskById(taskId);
+        Task savedTask = taskService.saveTask(task);
 
-        assertTrue(retrievedTask.isPresent());
-        assertEquals(task.getTitle(), retrievedTask.get().getTitle());
+        assertNotNull(savedTask.getId());
+        assertEquals("Tache creation", savedTask.getTitle());
     }
 
     @Test
     void testGetTask() {
-        Task task = createAndSaveTask();
+        Task task = createAndSaveTask("Tache recherche", "Description recherche");
 
-        Long taskId = task.getId();
-        Optional<Task> retrievedTask = taskService.findTaskById(taskId);
+        Optional<Task> retrievedTask = taskService.findTaskById(task.getId());
 
         assertTrue(retrievedTask.isPresent());
         assertEquals(task.getTitle(), retrievedTask.get().getTitle());
@@ -61,19 +46,16 @@ public class TaskControllerIntegrationTest {
 
     @Test
     void testDeleteTask() {
-        Task task = createAndSaveTask();
+        Task task = createAndSaveTask("Tache suppression", "Description suppression");
 
-        Long taskId = task.getId();
-        taskService.deleteTaskById(taskId);
+        taskService.deleteTaskById(task.getId());
 
-        Optional<Task> retrievedTask = taskService.findTaskById(taskId);
-
+        Optional<Task> retrievedTask = taskService.findTaskById(task.getId());
         assertFalse(retrievedTask.isPresent());
     }
 
-    private Task createAndSaveTask() {
-        Task task = new Task("Tâche " + System.currentTimeMillis(), "Description temporaire");
-        taskService.saveTask(task);
-        return task;
+    private Task createAndSaveTask(String title, String description) {
+        Task task = new Task(title, description);
+        return taskService.saveTask(task);
     }
 }

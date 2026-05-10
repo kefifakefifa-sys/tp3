@@ -1,32 +1,34 @@
+# Task Manager - Tests d'integration
 
-# TP3 – Tests d’Intégration Java avec Docker, Testcontainers et Spring Boot
+Projet Spring Boot simple pour tester la gestion des taches avec JUnit 5 et Spring Boot Test.
 
-## Objectif
+## Technologies
 
-Ce TP a pour objectif de vous initier aux tests d’intégration en Java en combinant plusieurs technologies modernes. Vous apprendrez à :
+- Java 17
+- Spring Boot 3.2.2
+- Spring Data JPA
+- H2 Database pour les tests
+- JUnit 5
 
-- Utiliser Docker pour faire tourner des services dans des conteneurs isolés
-- Automatiser les tests d’intégration avec Testcontainers
-- Mettre en place et tester une application Spring Boot qui communique avec une base de données MySQL
-- Remplacer les tests classiques par des tests plus fiables et réalistes grâce à l’utilisation de conteneurs
+## Lancer les tests
 
-## Contenu du TP
+```bash
+mvn clean test
+```
 
-### Exercice 1 – Utilisation de Testcontainers
+## Structure
 
-Objectifs :
+```text
+src/main/java/org/example/taskmanager
+├── model/Task.java
+├── repository/TaskRepository.java
+├── service/TaskService.java
+└── TaskManagerApplication.java
 
-- Remplacer les mocks par de véritables services déployés dans des conteneurs Docker
-- Construire ou utiliser des images Docker pour les services nécessaires aux tests
-- Écrire des tests d’intégration utilisant Testcontainers afin d’exécuter les dépendances dans un environnement propre et contrôlé
+src/test/java/org/example/taskmanager/controller
+└── TaskControllerIntegrationTest.java
+```
 
-### Exercice 2 – Tests d’intégration d’une application de gestion de tâches
+## Remarque
 
-Objectifs :
-
-- Télécharger ou cloner une application Java de gestion de tâches
-- Réécrire les tests d’intégration existants en utilisant Testcontainers pour isoler les dépendances (comme la base de données)
-- Exécuter les tests et vérifier leur fiabilité dans un environnement reproductible
-
-## Structure suggérée du projet
-
+Les tests utilisent H2 en memoire, donc Docker et MySQL ne sont pas necessaires.

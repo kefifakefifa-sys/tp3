@@ -1,7 +1,7 @@
 package org.example.taskmanager.service;
 
 
-import org.example.tp4.taskmanager.model.Task;
+import org.example.taskmanager.model.Task;
 import org.example.taskmanager.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
